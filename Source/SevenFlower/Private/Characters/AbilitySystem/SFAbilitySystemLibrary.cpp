@@ -48,26 +48,15 @@ void USFAbilitySystemLibrary::InititalizeDefaultAttributes(const UObject* WorldC
 	ASFGameMode* SFGameMode = Cast<ASFGameMode>(UGameplayStatics::GetGameMode(WorldContextObject));
 	if (SFGameMode == nullptr) return;
 
-	AActor* AvatarActor = ASC->GetAvatarActor();
+	
 	
 	UCharacterClassInfo* CharacterClassInfo = SFGameMode->CharacterClassInfo;
 	FCharacterClassDefaultInfo ClassDefaultInfo = CharacterClassInfo->GetClassDefaultInfo(CharacterClass);
 	
-	// TODO: сделать универсальную функцию
-	FGameplayEffectContextHandle PrimaryAttributesContextHandle = ASC->MakeEffectContext();
-	PrimaryAttributesContextHandle.AddSourceObject(AvatarActor);
-	const FGameplayEffectSpecHandle PrimaryAttributesSpecHandle = ASC->MakeOutgoingSpec(ClassDefaultInfo.PrimaryAttributes, Level, PrimaryAttributesContextHandle);
-	ASC->ApplyGameplayEffectSpecToSelf(*PrimaryAttributesSpecHandle.Data.Get());
-
-	FGameplayEffectContextHandle SecondaryAttributesContextHandle = ASC->MakeEffectContext();
-	SecondaryAttributesContextHandle.AddSourceObject(AvatarActor);
-	const FGameplayEffectSpecHandle SecondaryAttributesSpecHandle = ASC->MakeOutgoingSpec(CharacterClassInfo->SecondaryAttributes, Level, SecondaryAttributesContextHandle);
-	ASC->ApplyGameplayEffectSpecToSelf(*SecondaryAttributesSpecHandle.Data.Get());
-
-	FGameplayEffectContextHandle VitalAttributesContextHandle = ASC->MakeEffectContext();
-	VitalAttributesContextHandle.AddSourceObject(AvatarActor);
-	const FGameplayEffectSpecHandle VitalAttributesSpecHandle = ASC->MakeOutgoingSpec(CharacterClassInfo->VitalAttributes, Level, VitalAttributesContextHandle);
-	ASC->ApplyGameplayEffectSpecToSelf(*VitalAttributesSpecHandle.Data.Get());
+	
+	ApplyGameplayEffect(ASC, ClassDefaultInfo.PrimaryAttributes, Level);
+	ApplyGameplayEffect(ASC, CharacterClassInfo->SecondaryAttributes, Level);
+	ApplyGameplayEffect(ASC, CharacterClassInfo->VitalAttributes, Level);
 }
 
 void USFAbilitySystemLibrary::GiveStartupAbilities(const UObject* WorldContextObject, UAbilitySystemComponent* ASC)
@@ -81,4 +70,13 @@ void USFAbilitySystemLibrary::GiveStartupAbilities(const UObject* WorldContextOb
 		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, 1);
 		ASC->GiveAbility(AbilitySpec);
 	}
+}
+
+void USFAbilitySystemLibrary::ApplyGameplayEffect(UAbilitySystemComponent* ASC, TSubclassOf<UGameplayEffect> GameplayEffect, float Level)
+{
+	AActor* AvatarActor = ASC->GetAvatarActor();
+	FGameplayEffectContextHandle AttributesContextHandle = ASC->MakeEffectContext();
+	AttributesContextHandle.AddSourceObject(AvatarActor);
+	const FGameplayEffectSpecHandle AttributesSpecHandle = ASC->MakeOutgoingSpec(GameplayEffect, Level, AttributesContextHandle);
+	ASC->ApplyGameplayEffectSpecToSelf(*AttributesSpecHandle.Data.Get());
 }

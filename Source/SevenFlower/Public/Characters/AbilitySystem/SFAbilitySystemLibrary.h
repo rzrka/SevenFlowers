@@ -31,4 +31,11 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="SFAbilitySystemLibrary|CharacterClassDefaults")
 	static void GiveStartupAbilities(const UObject* WorldContextObject, UAbilitySystemComponent* ASC);
+	
+private:
+	static void ApplyGameplayEffect(
+		UAbilitySystemComponent* ASC, 
+		TSubclassOf<UGameplayEffect> GameplayEffect, 
+		float Level
+		);
 };
