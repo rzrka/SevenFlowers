@@ -63,8 +63,7 @@ void AEnemyCharacter::InitAbilityActorInfo()
 
 void AEnemyCharacter::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {
-	bHitReacting = NewCount > 0;
-	GetCharacterMovement()->MaxWalkSpeed = bHitReacting ? 0.f : BaseWalkSpeed;
+	GetCharacterMovement()->MaxWalkSpeed = NewCount > 0 ? 0.f : BaseWalkSpeed;
 }
 
 void AEnemyCharacter::InitializeDefaultAttributes() const

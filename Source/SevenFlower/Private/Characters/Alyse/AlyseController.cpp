@@ -89,7 +89,6 @@ void AAlyseController::Crouch(const FInputActionValue& InputActionValue)
 		{
 			if (bIsPressed)
 			{
-				// TODO подобрать корректные значения
 				ControlledCharacter->GetCapsuleComponent()->SetCapsuleHalfHeight(50.f);
 				ControlledCharacter->Crouch();
 				ControlledCharacter->isCrouching = true;

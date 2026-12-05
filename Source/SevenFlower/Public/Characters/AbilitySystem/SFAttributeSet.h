@@ -189,4 +189,8 @@ private:
 	
 	void SetEffectProperties(const FGameplayEffectModCallbackData& Data, FEffectProperties& Props) const;
 	void ShowFloatingText(const FEffectProperties& Props, float Damage) const;
+	
+	void HandleHealthChange(const FEffectProperties& Props);
+	void HandleManaChange(const FEffectProperties& Props);
+	void HandleIncomingDamage(const FEffectProperties& Props);
 };
