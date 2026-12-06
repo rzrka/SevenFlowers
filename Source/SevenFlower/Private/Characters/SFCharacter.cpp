@@ -35,13 +35,13 @@ UAnimMontage* ASFCharacter::GetHitReactMontage_Implementation()
 
 void ASFCharacter::Die()
 {
-	Weapon->DetachFromComponent(FDetachmentTransformRules(EDetachmentRule::KeepWorld, true));
-	MulticastHandleDeath();
+	HandleDeath();
 }
 
 
-void ASFCharacter::MulticastHandleDeath_Implementation()
+void ASFCharacter::HandleDeath_Implementation()
 {
+	Weapon->DetachFromComponent(FDetachmentTransformRules(EDetachmentRule::KeepWorld, true));
 	Weapon->SetSimulatePhysics(true);
 	Weapon->SetEnableGravity(true);
 	Weapon->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);

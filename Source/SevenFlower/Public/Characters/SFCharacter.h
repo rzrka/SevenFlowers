@@ -29,7 +29,7 @@ public:
 	virtual void Die() override;
 
 	UFUNCTION(NetMulticast, Reliable)
-	virtual void MulticastHandleDeath();
+	virtual void HandleDeath();
 protected:
 	virtual void BeginPlay() override;
 
