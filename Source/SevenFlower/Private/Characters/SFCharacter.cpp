@@ -93,18 +93,68 @@ void ASFCharacter::InitializeDefaultAttributes() const
 
 void ASFCharacter::Dissolve()
 {
-	if (IsValid(DissolveMaterialInstance))
+	if (!IsValid(DissolveMaterial)) 
+		return;
+	
+	
+	TArray<UMaterialInstanceDynamic*> CharacterDynamicMatsIns = CreateDynamicsMaterials(GetMesh());
+	TArray<UMaterialInstanceDynamic*> WeaponDynamicMatsIns = CreateDynamicsMaterials(Weapon);
+	
+	StartDissolveTimeline(CharacterDynamicMatsIns);
+	StartWeaponDissolveTimeline(WeaponDynamicMatsIns);
+}
+
+TArray<UMaterialInstanceDynamic*> ASFCharacter::CreateDynamicsMaterials(
+	USkeletalMeshComponent* MeshComponent)
+{
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> DynamicMaterialsInstance;
+	for (int32 Index = 0; Index < MeshComponent->GetNumMaterials(); ++Index)
 	{
-		UMaterialInstanceDynamic* DynamicMatInst = UMaterialInstanceDynamic::Create(DissolveMaterialInstance, this);
-		GetMesh()->SetMaterial(0, DynamicMatInst);
-		StartDissolveTimeline(DynamicMatInst);
+		UMaterialInterface* Material = MeshComponent->GetMaterial(Index);
+		
+		UTexture* Albedo = nullptr;
+		UTexture* Normal = nullptr;
+		UTexture* Gloss = nullptr;
+		UTexture* Illum = nullptr;
+		UTexture* Metalness = nullptr;
+		
+		
+		Material->GetTextureParameterValue(
+			FMaterialParameterInfo(FName("Albedo")),
+			Albedo
+		);
+		Material->GetTextureParameterValue(
+			FMaterialParameterInfo(FName("Normal")),
+			Normal
+		);
+		Material->GetTextureParameterValue(
+			FMaterialParameterInfo(FName("Gloss")),
+			Gloss
+		);
+		Material->GetTextureParameterValue(
+			FMaterialParameterInfo(FName("Illum")),
+			Illum
+		);
+		Material->GetTextureParameterValue(
+			FMaterialParameterInfo(FName("Metalness")),
+			Metalness
+		);
+		
+		if (!Albedo or !Normal or !Gloss or !Illum or !Metalness) 
+			continue;
+		
+		UMaterialInstanceDynamic* DynamicMatInst = UMaterialInstanceDynamic::Create(DissolveMaterial, this);
+		DynamicMatInst->SetTextureParameterValue(FName("Albedo"), Albedo);
+		DynamicMatInst->SetTextureParameterValue(FName("Normal"), Normal);
+		DynamicMatInst->SetTextureParameterValue(FName("Gloss"), Gloss);
+		DynamicMatInst->SetTextureParameterValue(FName("Illum"), Illum);
+		DynamicMatInst->SetTextureParameterValue(FName("Metalness"), Metalness);
+		
+		MeshComponent->SetMaterial(Index, DynamicMatInst);
+		DynamicMaterialsInstance.Add(DynamicMatInst);
 	}
-	if (IsValid(WeaponDissolveMaterialInstance))
-	{
-		UMaterialInstanceDynamic* DynamicMatInst = UMaterialInstanceDynamic::Create(WeaponDissolveMaterialInstance, this);
-		Weapon->SetMaterial(0, DynamicMatInst);
-		StartWeaponDissolveTimeline(DynamicMatInst);
-	}
+	
+	return DynamicMaterialsInstance;
 }
 
 void ASFCharacter::InitCharacterAbilities()

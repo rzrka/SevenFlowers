@@ -66,18 +66,18 @@ protected:
 	// Dissolve Effects
 
 	void Dissolve();
-
-	UFUNCTION(BlueprintImplementableEvent)
-	void StartDissolveTimeline(UMaterialInstanceDynamic* DynamicMaterialInstance);
-
-	UFUNCTION(BlueprintImplementableEvent)
-	void StartWeaponDissolveTimeline(UMaterialInstanceDynamic* DynamicMaterialInstance);
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	TObjectPtr<UMaterialInstance> DissolveMaterialInstance;
+	TArray<UMaterialInstanceDynamic*> CreateDynamicsMaterials(USkeletalMeshComponent* MeshComponent);
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	TObjectPtr<UMaterialInstance> WeaponDissolveMaterialInstance;
+	UFUNCTION(BlueprintImplementableEvent)
+	void StartDissolveTimeline(const TArray<UMaterialInstanceDynamic*>& DynamicMaterials);
+	
+	UFUNCTION(BlueprintImplementableEvent)
+	void StartWeaponDissolveTimeline(
+		const TArray<UMaterialInstanceDynamic*>& DynamicMaterials);
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Dissolve")
+	TObjectPtr<UMaterialInterface> DissolveMaterial;
 	
 	void InitCharacterAbilities();
 private:
